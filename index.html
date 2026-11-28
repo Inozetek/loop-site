@@ -691,6 +691,19 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
   .hero-media video { object-position: 38% 50%; }
 }
 @media (max-width: 620px) { .hero-index { grid-template-columns: 1fr; } .hero-index div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 14px; } }
+/* Hero clips (2026-11-28): the office loop is the anchor; four product clips (typing, route, thinking,
+   plan lands) crossfade over it in turn, ~7 s each. Only the office loop loads with the page; each clip is
+   fetched while the one before it plays. Phones get 720p files. Reduced motion / Save-Data: office still only. */
+.hero-media #hero-video { transition: opacity 1.4s cubic-bezier(.4,0,.2,1); }
+.hero-media.clip-on #hero-video { opacity: 0; }
+/* the product footage is UI with text in it, so it sits in a feathered 16:9 frame on the open right side, never under the headline */
+.hero-media video.seq { inset: auto; right: 0; top: 47%; left: auto; width: min(50vw, 1000px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; transform: translateY(-50%); filter: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect;
+  opacity: 0; transition: opacity 1.4s cubic-bezier(.4,0,.2,1); will-change: opacity; }
+@media (max-width: 700px) { .hero-media video.seq { top: 76px; width: 100%; transform: none; object-position: 50% 50%; } .hero-media video.seq.on { opacity: .42; } }  /* phones: the copy fills the hero, so the footage stays a quiet texture behind it */
+.hero-media video.seq.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero-media video.seq { display: none; } }
 /* Reduced motion: poster frame only (the script never starts the loop), rings drawn and still */
 @media (prefers-reduced-motion: reduce) { .hero-rings circle { animation: none; stroke-dashoffset: 0; } }
 /* ---------- Section 05 figure: nine loops tightening toward one bright point,
@@ -792,6 +805,10 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-media" aria-hidden="true">
       <video id="hero-video" muted playsinline loop preload="none" poster="/assets/home/office-still.jpg?v=1" tabindex="-1"></video>
+      <video class="seq" data-src="/assets/home/clip-01-typing.mp4?v=1" data-src-sm="/assets/home/clip-01-typing-720.mp4?v=1" muted playsinline preload="none" tabindex="-1"></video>
+      <video class="seq" data-src="/assets/home/clip-02-route.mp4?v=1" data-src-sm="/assets/home/clip-02-route-720.mp4?v=1" muted playsinline preload="none" tabindex="-1"></video>
+      <video class="seq" data-src="/assets/home/clip-03-thinking.mp4?v=1" data-src-sm="/assets/home/clip-03-thinking-720.mp4?v=1" muted playsinline preload="none" tabindex="-1"></video>
+      <video class="seq" data-src="/assets/home/clip-04-plan-lands.mp4?v=1" data-src-sm="/assets/home/clip-04-plan-lands-720.mp4?v=1" muted playsinline preload="none" tabindex="-1"></video>
     </div>
     <svg class="hero-rings" viewBox="28 31 392 258" aria-hidden="true" focusable="false"><defs><linearGradient id="hr-g" gradientUnits="userSpaceOnUse" x1="42.46" y1="45.29" x2="405.54" y2="274.71"><stop offset="0" stop-color="#0A9CEB"/><stop offset=".5" stop-color="#30CBD0"/><stop offset="1" stop-color="#0BCB8C"/></linearGradient><mask id="hr-ml" maskUnits="userSpaceOnUse" x="0" y="0" width="448" height="320"><rect width="448" height="320" fill="#fff"/><path d="M176.12 160A114.71 114.71 0 0 0 405.54 160" fill="none" stroke="#000" stroke-width="12"/></mask><mask id="hr-mr" maskUnits="userSpaceOnUse" x="0" y="0" width="448" height="320"><rect width="448" height="320" fill="#fff"/><path d="M42.46 160A114.71 114.71 0 0 1 271.88 160" fill="none" stroke="#000" stroke-width="12"/></mask></defs><g mask="url(#hr-ml)"><circle cx="157.17" cy="160" r="114.71" fill="none" stroke="url(#hr-g)" stroke-width="1.6"/></g><g mask="url(#hr-mr)"><circle cx="290.83" cy="160" r="114.71" fill="none" stroke="url(#hr-g)" stroke-width="1.6"/></g></svg>
     <div class="wrap hero-inner">
@@ -1269,16 +1286,65 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     }, { threshold: 0.2 });
     vio.observe(v);
   }
-  // Hero A: the office loop, skipped for reduced motion and Save-Data (poster frame stays)
+  // Hero: the office loop (anchor), then typing -> route -> thinking -> plan lands, crossfading, then back to the office.
+  // Reduced motion and Save-Data keep the office still. Only the office loop loads with the page; each next clip
+  // is fetched while the current one plays; everything pauses while the hero is off screen.
   (function () {
     var v = document.getElementById('hero-video'); if (!v) return;
     var saveData = navigator.connection && navigator.connection.saveData;
     if (reduce || saveData) return;
-    v.src = '/assets/home/office-loop.mp4?v=1';
+    var small = window.matchMedia('(max-width: 820px)').matches;
+    var clips = Array.prototype.slice.call(document.querySelectorAll('.hero-media video.seq'));
+    var FADE = 1400, OFFICE = 7000, cur = -1, timer = 0, visible = true, started = false, media = v.parentNode;
+    function play(el) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+    function load(el) {
+      if (!el || el === v || el.getAttribute('src')) return;
+      el.preload = 'auto'; el.src = small ? el.dataset.srcSm : el.dataset.src;
+      el.load();
+    }
+    function dwell(i) {   // cut to the next scene before this clip's own fade to black
+      if (i < 0) return OFFICE;
+      var d = clips[i].duration;
+      return d && isFinite(d) ? Math.max(5000, (d - 1.6) * 1000) : 6400;
+    }
+    function arm() { clearTimeout(timer); timer = setTimeout(next, dwell(cur)); }
+    function show(i) {   // i = -1 is the office loop, 0..3 the product clips
+      var prev = cur >= 0 ? clips[cur] : null;
+      cur = i;
+      if (prev) { prev.classList.remove('on'); setTimeout(function () { if (!prev.classList.contains('on')) prev.pause(); }, FADE + 100); }
+      if (i < 0) {
+        try { v.currentTime = 0; } catch (e) {} play(v);
+        media.classList.remove('clip-on');
+      } else {
+        var c = clips[i];
+        try { c.currentTime = 0; } catch (e) {} play(c);
+        c.classList.add('on'); media.classList.add('clip-on');
+        setTimeout(function () { if (cur >= 0) v.pause(); }, FADE + 100);   // office is faded out: park it
+      }
+      load(clips[i + 1]);   // warm the next clip while this scene plays
+      arm();
+    }
+    function next() {
+      if (!visible) return;
+      var n = cur + 1 < clips.length ? cur + 1 : -1;
+      if (n < 0) return show(-1);
+      var c = clips[n]; load(c);
+      if (c.readyState >= 3) return show(n);
+      var done = false, go = function () { if (!done) { done = true; show(n); } };
+      c.addEventListener('canplay', go, { once: true });
+      setTimeout(function () { if (!done) { done = true; arm(); } }, 4000);   // a slow clip waits a round, the office keeps playing
+    }
+    v.src = small ? '/assets/home/office-loop-720.mp4?v=1' : '/assets/home/office-loop.mp4?v=1';
     v.playbackRate = 0.85;
     v.addEventListener('loadedmetadata', function () { v.playbackRate = 0.85; }, { once: true });
-    var p = v.play(); if (p && p.catch) p.catch(function () {});
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause(); }, { threshold: 0.05 }).observe(v);
+    v.addEventListener('playing', function () { if (started) return; started = true; load(clips[0]); if (visible) arm(); }, { once: true });
+    play(v);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (!started) return;
+      var el = cur >= 0 ? clips[cur] : v;
+      if (visible) { play(el); arm(); } else { clearTimeout(timer); el.pause(); }
+    }, { threshold: 0.05 }).observe(v);
   })();
   // Hero reel: four scenes on a loop, paused when off screen. Bars jump to a scene.
   var reel = document.getElementById('reel');
