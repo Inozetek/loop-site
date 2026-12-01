@@ -1269,14 +1269,13 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     }, { threshold: 0.2 });
     vio.observe(v);
   }
-  // Hero A: the office loop, skipped for reduced motion and Save-Data (poster frame stays)
+  // Hero A: the hero film (2026-12-01, a16z-style Dallas montage that opens and closes on the
+  // office loop), skipped for reduced motion and Save-Data (poster frame stays). Phones get 720p.
   (function () {
     var v = document.getElementById('hero-video'); if (!v) return;
     var saveData = navigator.connection && navigator.connection.saveData;
     if (reduce || saveData) return;
-    v.src = '/assets/home/office-loop.mp4?v=1';
-    v.playbackRate = 0.85;
-    v.addEventListener('loadedmetadata', function () { v.playbackRate = 0.85; }, { once: true });
+    v.src = window.matchMedia('(max-width: 900px)').matches ? '/assets/home/hero-film-v1-720.mp4?v=1' : '/assets/home/hero-film-v1.mp4?v=1';
     var p = v.play(); if (p && p.catch) p.catch(function () {});
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause(); }, { threshold: 0.05 }).observe(v);
   })();
