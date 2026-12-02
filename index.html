@@ -447,6 +447,13 @@ footer { border-top: 1px solid var(--line); padding-block: 40px calc(40px + env(
   background: linear-gradient(90deg, #5d6670, #f7fafc 25%, #8e98a3 45%, #8fd8ff 65%, #ff9fd6 85%, #09DB98); }
 .lnk:hover::after, .lnk:focus-visible::after { transform: scaleX(1); }
 
+/* ---------- Whatever's next (Nick 2026-12-01: replaces Three calendars) ---------- */
+.next-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+@media (max-width: 1000px) { .next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .next-grid { grid-template-columns: 1fr; } }
+.next-card { justify-content: flex-start; min-height: 0; }
+.next-card .pd-card-title { font-size: clamp(20px, 1.8vw, 25px); }
+.next-foot { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
 /* ---------- Plan card (matches the in-app card) ---------- */
 .pd-card { position: relative; overflow: hidden; border-radius: 22px; padding: 24px; background: linear-gradient(180deg, rgba(24,31,37,0.85), rgba(12,16,19,0.9));
   box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px -40px rgba(46,206,255,0.35); display: flex; flex-direction: column; gap: 8px; justify-content: center; outline: none; }
@@ -1049,61 +1056,42 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
   </section>
 
 
-  <section class="sec plan-demo" aria-labelledby="plan-title" style="padding-top: 0">
+  <section class="sec next-up" aria-labelledby="next-title" style="padding-top: 0">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="label prism-in">06 · How Loop picks the time</span>
-          <h2 id="plan-title" class="prism-in">Three calendars. <em class="s tw">One plan that fits.</em></h2>
+          <span class="label prism-in">06 &middot; Whatever&rsquo;s next</span>
+          <h2 id="next-title" class="prism-in">Always on it. <em class="s tw">Whatever&rsquo;s next.</em></h2>
         </div>
-        <p class="prism-in">Loop lines up when everyone is free, then picks a time and place that&rsquo;s convenient for everyone. No group chat required.</p>
+        <p class="prism-in">The more you use Loop, the better it knows you. It keeps watch for the next thing worth your time and tells you when it fits.</p>
       </div>
-      <div class="pd-stage" id="pd-stage">
-      <div class="pd" id="pd">
-        <div class="pd-time" aria-hidden="true"><span class="pd-axis"><span style="--x:0">3 PM</span><span style="--x:.25">5 PM</span><span style="--x:.5">7 PM</span><span style="--x:.75">9 PM</span><span style="--x:1">11 PM</span></span></div>
-        <div class="pd-rows">
-          <div class="pd-row"><span class="pd-who"><i style="--c:#2ECEFF">Y</i>You</span><span class="pd-track"><b class="busy" style="--a:0;--b:3.5"></b><b class="free" style="--a:3.5;--b:8"></b></span></div>
-          <div class="pd-row"><span class="pd-who"><i style="--c:#ff9fd6" class="ph"><img src="/assets/home/face-jess.jpg" alt="" width="26" height="26"></i>Jess</span><span class="pd-track"><b class="busy" style="--a:0;--b:2"></b><b class="free" style="--a:2;--b:6.5"></b><b class="busy" style="--a:6.5;--b:8"></b></span></div>
-          <div class="pd-row"><span class="pd-who"><i style="--c:#09DB98">L</i>Leo</span><span class="pd-track"><b class="busy" style="--a:0;--b:4"></b><b class="free" style="--a:4;--b:8"></b></span></div>
-          <div class="pd-overlap" style="--a:4;--b:6.5" aria-hidden="true"><span>Everyone&rsquo;s free</span></div>
-        </div>
-        <div class="pd-result">
-          <svg class="pd-map" viewBox="0 0 320 200" aria-hidden="true">
-            <defs><radialGradient id="pdg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2ECEFF" stop-opacity=".35"/><stop offset="1" stop-color="#2ECEFF" stop-opacity="0"/></radialGradient><linearGradient id="pdpin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ECEFF"/><stop offset="1" stop-color="#09DB98"/></linearGradient></defs>
-            <g class="pd-streets" stroke="rgba(220,240,255,.08)" stroke-width="1" fill="none">
-              <path d="M0 40 L320 70"/><path d="M0 120 L320 95"/><path d="M0 170 L320 185"/><path d="M60 0 L90 200"/><path d="M170 0 L150 200"/><path d="M260 0 L250 200"/><path d="M0 80 C 120 60, 200 150, 320 130"/>
-            </g>
-            <circle class="pd-glow" cx="168" cy="104" r="46" fill="url(#pdg)"/>
-            <g class="pd-legs" stroke-width="1.5" fill="none" stroke-dasharray="4 4">
-              <path d="M58 52 L168 104" stroke="#2ECEFF"/><path d="M276 66 L168 104" stroke="#ff9fd6"/><path d="M120 176 L168 104" stroke="#09DB98"/>
-            </g>
-            <g class="pd-live">
-              <g class="pd-flow" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M58 52 L168 104" stroke="#bff0ff"/><path d="M276 66 L168 104" stroke="#ffd1ec"/><path d="M120 176 L168 104" stroke="#bfffe6"/></g>
-              <circle class="pd-ring" cx="168" cy="104" r="10" fill="none" stroke="#2ECEFF" stroke-width="1.5"/>
-              <circle class="pd-ring r2" cx="168" cy="104" r="10" fill="none" stroke="#09DB98" stroke-width="1.2"/>
-            </g>
-            <g class="pd-dots"><circle cx="58" cy="52" r="5" fill="#2ECEFF"/><circle cx="276" cy="66" r="5" fill="#ff9fd6"/><circle cx="120" cy="176" r="5" fill="#09DB98"/></g>
-            <g class="pd-pin"><circle cx="168" cy="104" r="8" fill="url(#pdpin)"/><circle cx="168" cy="104" r="8" fill="none" stroke="rgba(207,244,255,.55)" stroke-width="1"/></g>
-            <g class="pd-labels"><text class="pd-place" data-i="0" x="58" y="38" text-anchor="middle">You · Uptown</text><text class="pd-place" data-i="1" x="294" y="50" text-anchor="end">Jess · Deep Ellum</text><text class="pd-place" data-i="2" x="120" y="194" text-anchor="middle">Leo · Bishop Arts</text><text class="pd-place pin-l" data-i="3" x="168" y="132" text-anchor="middle">Klyde Warren Park</text></g>
-          </svg>
-          <div class="pd-card fx rimmed" tabindex="0">
-            <span class="pd-card-wash fx-pearl" aria-hidden="true"></span>
-            <span class="pd-kicker"><span class="pd-spark" aria-hidden="true"></span>Picked for Thursday</span>
-            <span class="pd-when">7:00 PM · 1.2 mi</span>
-            <p class="pd-card-title">Klyde Warren Park food trucks</p>
-            <p class="pd-card-body">You, Jess and Leo are all free after 7. Everyone is 11 to 13 minutes away. About $15 each.</p>
-            <div class="pd-card-foot">
-              <span class="faces" aria-label="Going: Jess and Leo">
-                <span class="face"><img src="/assets/home/face-jess.jpg" alt="" width="34" height="34"></span>
-                <span class="face" style="--c:#FFD166">L</span>
-                <span class="face face-you">You</span>
-              </span>
-              <a class="btn btn-sm fx pd-cta" href="https://testflight.apple.com/join/nhfZxpSc">Plan it<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            </div>
-          </div>
-        </div>
+      <div class="next-grid">
+        <article class="pd-card next-card fx rimmed rv" tabindex="0">
+          <span class="pd-card-wash fx-pearl" aria-hidden="true"></span>
+          <span class="pd-kicker"><span class="pd-spark" aria-hidden="true"></span>Your next event</span>
+          <p class="pd-card-title">The show you&rsquo;d hate to miss.</p>
+          <p class="pd-card-body">Loop catches it and checks it against your week.</p>
+        </article>
+        <article class="pd-card next-card fx rimmed rv" style="--d:1" tabindex="0">
+          <span class="pd-card-wash fx-pearl" aria-hidden="true"></span>
+          <span class="pd-kicker"><span class="pd-spark" aria-hidden="true"></span>Somewhere new</span>
+          <p class="pd-card-title">A place you haven&rsquo;t tried yet.</p>
+          <p class="pd-card-body">New openings and hidden spots matched to your taste and budget, with a time that works.</p>
+        </article>
+        <article class="pd-card next-card fx rimmed rv" style="--d:2" tabindex="0">
+          <span class="pd-card-wash fx-pearl" aria-hidden="true"></span>
+          <span class="pd-kicker"><span class="pd-spark" aria-hidden="true"></span>Your people</span>
+          <p class="pd-card-title">The friend you keep meaning to see.</p>
+          <p class="pd-card-body">Loop notices when you&rsquo;re both free and suggests something you&rsquo;d both like.</p>
+        </article>
+        <article class="pd-card next-card fx rimmed rv" style="--d:3" tabindex="0">
+          <span class="pd-card-wash fx-pearl" aria-hidden="true"></span>
+          <span class="pd-kicker"><span class="pd-spark" aria-hidden="true"></span>On the way</span>
+          <p class="pd-card-title">Wherever you&rsquo;re headed.</p>
+          <p class="pd-card-body">Across town for an appointment? Loop finds what&rsquo;s worth a stop near where you&rsquo;ll be.</p>
+        </article>
       </div>
-      </div>
+      <p class="next-foot prism-in">Every plan, rating and pass trains it, so next week&rsquo;s picks beat this week&rsquo;s.</p>
     </div>
   </section>
 
