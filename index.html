@@ -197,7 +197,7 @@ em.s { font-style: normal; font-weight: inherit; letter-spacing: inherit; paddin
 /* ---------- Stats ---------- */
 .stats { padding-block: clamp(64px, 10vh, 120px); }
 .stats-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
-.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); margin: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); margin: 0; }
 .stat { padding: 28px 24px 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .stat:first-child { border-left: 0; padding-left: 0; }
 .stat dd { margin: 0; order: -1; font-weight: 600; font-size: clamp(40px, 5.4vw, 76px); letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -206,6 +206,7 @@ em.s { font-style: normal; font-weight: inherit; letter-spacing: inherit; paddin
 @media (max-width: 760px) {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
   .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ---------- Section heads ---------- */
@@ -259,12 +260,12 @@ em.s { font-style: normal; font-weight: inherit; letter-spacing: inherit; paddin
 .cell-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,6,7,0) 30%, rgba(4,6,7,0.92) 100%); }
 .c-find { grid-column: span 4; grid-row: span 2; min-height: 520px; }
 .c-plan { grid-column: span 2; grid-row: span 2; }
-.c-go { grid-column: span 3; min-height: 300px; }
+.c-go { grid-column: span 6; min-height: 300px; }
 .c-learn { grid-column: span 3; justify-content: space-between; background: radial-gradient(120% 120% at 100% 0%, rgba(46,206,255,0.14) 0%, rgba(9,219,152,0.06) 40%, var(--surface) 70%); }
 .weighs { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .weighs li { font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 8px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(4,6,7,0.35); transition: color 0.3s, box-shadow 0.4s; }
-.c-learn:hover .weighs li { color: var(--text); box-shadow: inset 0 0 0 1px rgba(143,216,255,0.45); }
-.c-learn:hover .weighs li:nth-child(2) { transition-delay: 0.06s; } .c-learn:hover .weighs li:nth-child(3) { transition-delay: 0.12s; } .c-learn:hover .weighs li:nth-child(4) { transition-delay: 0.18s; }
+.c-plan:hover .weighs li, .c-learn:hover .weighs li { color: var(--text); box-shadow: inset 0 0 0 1px rgba(143,216,255,0.45); }
+.c-plan:hover .weighs li:nth-child(2), .c-learn:hover .weighs li:nth-child(2) { transition-delay: 0.06s; } .c-plan:hover .weighs li:nth-child(3), .c-learn:hover .weighs li:nth-child(3) { transition-delay: 0.12s; } .c-plan:hover .weighs li:nth-child(4), .c-learn:hover .weighs li:nth-child(4) { transition-delay: 0.18s; }
 .c-learn blockquote { margin: 0; font-weight: 500; font-size: clamp(23px, 2.3vw, 32px); line-height: 1.12; letter-spacing: -0.035em; }
 .cell .rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; overflow: hidden; z-index: 3;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -790,7 +791,7 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     <nav class="nav-links" aria-label="Site">
       <a class="hide-sm lnk" href="/vision/"><span>A Day in the Loop</span></a>
       <a class="hide-sm lnk" href="/case-study/"><span>Case study</span></a>
-      <a class="btn btn-sm fx" href="https://testflight.apple.com/join/nhfZxpSc">Get Loop for iPhone</a>
+      <a class="btn btn-sm fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
     </nav>
   </div>
 </header>
@@ -807,7 +808,7 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
         <h1 id="hero-title" class="prism-in">Your next plan, <em class="s">found before you ask.</em></h1>
         <p class="hero-sub">Loop is an AI concierge for your free time. It finds what to do, who to do it with, and when and where works for everyone. The more you use it, the closer every plan gets to your ideal day.</p>
         <div class="hero-ctas">
-          <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Get Loop for iPhone</a>
+          <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
           <a class="btn btn-ghost fx" href="#how">See how it works</a>
         </div>
       </div>
@@ -976,10 +977,9 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
         <span class="label prism-in">Measured Nov 2026</span>
       </div>
       <dl class="stat-grid">
-        <div class="stat rv"><dt class="prism-in">Dallas places Loop knows</dt><dd class="prism-in">9,000<small>+</small></dd></div>
-        <div class="stat rv" style="--d:1"><dt class="prism-in">With photos and hours checked</dt><dd class="prism-in">3,000<small>+</small></dd></div>
-        <div class="stat rv" style="--d:2"><dt class="prism-in">To download. Loop Plus is optional</dt><dd class="prism-in">$0</dd></div>
-        <div class="stat rv" style="--d:3"><dt class="prism-in">Patent pending on finding the time and place that works for everyone</dt><dd class="prism-in">1<small>patent</small></dd></div>
+        <div class="stat rv"><dt class="prism-in">Dallas places with photos and hours checked</dt><dd class="prism-in">3,000<small>+</small></dd></div>
+        <div class="stat rv" style="--d:1"><dt class="prism-in">To download. Loop Plus is optional</dt><dd class="prism-in">$0</dd></div>
+        <div class="stat rv" style="--d:2"><dt class="prism-in">On finding the time and place that works for everyone</dt><dd class="prism-in">Patent<small>pending</small></dd></div>
       </dl>
     </div>
   </section>
@@ -1036,20 +1036,14 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
           <span class="label prism-in">02 · Plan</span>
           <h3 class="prism-in">Fair to <em class="s">everyone.</em></h3>
           <p class="prism-in">Loop sees who&rsquo;s free and suggests a spot that works for the whole group. One invite, one plan.</p>
+          <ul class="weighs" aria-label="What Loop weighs for every plan"><li>Everyone&rsquo;s taste</li><li>Free time</li><li>Distance</li><li>Budget</li></ul>
         </article>
         <article class="cell c-go fx rv" style="--d:2">
           <span class="cell-media" aria-hidden="true"><img src="/assets/home/nav-map-wide.jpg" alt="" loading="lazy"></span>
           <span class="rim"><span class="fx-metal"></span><span class="fx-pearl"></span></span>
-          <span class="label prism-in">03 · Always on</span>
+          <span class="label prism-in">03 · Radars</span>
           <h3 class="prism-in">Always looking out <em class="s">for you.</em></h3>
           <p class="prism-in">New shows, openings and spots you&rsquo;d hate to miss, caught the moment they fit your free time. Your best hours go to the things that make life better, with a reminder and the route when it&rsquo;s time to go.</p>
-        </article>
-        <article class="cell c-learn fx rv" style="--d:3">
-          <span class="rim"><span class="fx-metal"></span><span class="fx-pearl"></span></span>
-          <span class="label prism-in">04 · Made for the whole group</span>
-          <blockquote class="prism-in">The next plan that makes sense for everyone.</blockquote>
-          <p class="prism-in">Loop learns each person&rsquo;s taste, budget and favorite spots, then suggests the event the whole group will actually want. Never farther or pricier than it needs to be, and no back-and-forth to get there.</p>
-          <ul class="weighs" aria-label="What Loop weighs for every plan"><li>Everyone&rsquo;s taste</li><li>Free time</li><li>Distance</li><li>Budget</li></ul>
         </article>
       </div>
     </div>
@@ -1060,10 +1054,10 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="label prism-in">06 &middot; Whatever&rsquo;s next</span>
-          <h2 id="next-title" class="prism-in">Always on it. <em class="s tw">Whatever&rsquo;s next.</em></h2>
+          <span class="label prism-in">04 &middot; Whatever&rsquo;s next</span>
+          <h2 id="next-title" class="prism-in">One assistant. <em class="s tw">Whatever&rsquo;s next.</em></h2>
         </div>
-        <p class="prism-in">The more you use Loop, the better it knows you. It keeps watch for the next thing worth your time and tells you when it fits.</p>
+        <p class="prism-in">Your next event, a restaurant you haven&rsquo;t tried, a friend you need to see, an errand to run. Loop keeps watch for the next thing worth your time and tells you when it fits.</p>
       </div>
       <div class="next-grid">
         <article class="pd-card next-card fx rimmed rv" tabindex="0">
@@ -1170,7 +1164,7 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
       <span class="label prism-in">Launching in Dallas&ndash;Fort Worth</span>
       <h2 id="close-title" class="prism-in">Never miss out. <em class="s tw" data-tw="cycle" data-caret="1">Get in the loop.</em></h2>
       <p class="prism-in">Free on iPhone, with optional Loop Plus. Android is on the way.</p>
-      <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Get Loop for iPhone</a>
+      <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
       <ul class="cities" aria-label="Where Loop is launching">
         <li class="city now"><span class="city-dot" aria-hidden="true"></span>Dallas&ndash;Fort Worth<small>Now</small></li>
         <li class="city">Austin<small>Next</small></li>
