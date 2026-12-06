@@ -1,1 +1,1 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.ncasey92.loopapp","sha256_cert_fingerprints":["TODO:ADD_SHA256_FINGERPRINT_AFTER_FIRST_BUILD"]}}]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.loopaiapp.loop","sha256_cert_fingerprints":["27:AB:40:BD:91:98:7C:D6:B2:5F:C7:58:9C:90:42:A6:60:3F:E9:66:7D:8D:83:78:9C:7F:B2:1C:72:7A:3B:38","66:0F:2E:41:B8:12:7A:D1:4D:AD:15:14:BB:2F:31:E1:C7:AC:0C:0F:32:6F:A5:90:20:5B:75:FC:AA:22:19:68"]}}]
