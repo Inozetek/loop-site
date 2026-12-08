@@ -1264,7 +1264,7 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     // Portrait phones get the vertical cut (each shot reframed to 9:16, 2026-12-02); other small screens the 720p film.
     var portrait = window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches;
     if (portrait) v.poster = '/assets/home/hero-film-vertical-poster.jpg?v=1';
-    v.src = portrait ? '/assets/home/hero-film-vertical.mp4?v=1' : window.matchMedia('(max-width: 900px)').matches ? '/assets/home/hero-film-v1-720.mp4?v=20' : '/assets/home/hero-film-v1.mp4?v=20';
+    v.src = portrait ? '/assets/home/hero-film-vertical.mp4?v=2' : window.matchMedia('(max-width: 900px)').matches ? '/assets/home/hero-film-v1-720.mp4?v=21' : '/assets/home/hero-film-v1.mp4?v=21';
     var p = v.play(); if (p && p.catch) p.catch(function () {});
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause(); }, { threshold: 0.05 }).observe(v);
   })();
