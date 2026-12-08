@@ -231,7 +231,11 @@ em.s { font-style: normal; font-weight: inherit; letter-spacing: inherit; paddin
 .scene { scroll-snap-align: start; display: grid; gap: 14px; text-decoration: none; color: inherit; min-width: 0; }
 .scene-img { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .scene-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); -webkit-user-drag: none; user-select: none; }
-.scene:hover .scene-img img { transform: scale(1.05); }
+.scene:hover .scene-img img, .scene:hover .scene-img .scene-video { transform: scale(1.05); }
+/* Strip hover-play (Nick 2026-12-07): on a mouse, hovering a tile plays its clip from the still's own frame. Touch keeps the still. */
+.scene-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s var(--ease), transform 0.9s var(--ease); pointer-events: none; }
+.scene-video.on { opacity: 1; }
+.scene-num { z-index: 2; }
 .scene-num { position: absolute; top: 12px; left: 12px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; padding: 6px 8px; border-radius: 999px; background: rgba(4,6,7,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--text); }
 .scene .label { color: var(--muted); }
 .scene p { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 500; }
@@ -994,14 +998,14 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     </div>
     <div class="strip-wrap">
       <div class="strip" id="strip" tabindex="0" aria-label="Scenes from A Day in the Loop">
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s1-clear.jpg" alt="Owen asleep as his phone lights up" width="560" height="700" loading="lazy"><span class="scene-num">01</span></span><span class="label prism-in">Owen · 6:45 AM</span><p class="prism-in">Loop knows when your people are free.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s3.jpg" alt="Owen reads a Loop invite on his bathroom mirror" width="560" height="700" loading="lazy"><span class="scene-num">02</span></span><span class="label prism-in">Owen · 7:04 AM</span><p class="prism-in">Loop brings everyone in with one tap.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s4.jpg" alt="Jess sketching at her desk" width="560" height="700" loading="lazy"><span class="scene-num">03</span></span><span class="label prism-in">Jess · 8:51 AM</span><p class="prism-in">Everyone gets the same plan, with what they need.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s5.jpg" alt="Jess walks out of a coffee shop" width="560" height="700" loading="lazy"><span class="scene-num">04</span></span><span class="label prism-in">Jess · 9:04 AM</span><p class="prism-in">Loop spots what&rsquo;s nearby and worth the stop.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s6.jpg" alt="Owen walking to lunch in Dallas" width="560" height="700" loading="lazy"><span class="scene-num">05</span></span><span class="label prism-in">Owen · 11:47 AM</span><p class="prism-in">Loop keeps everyone on the same page.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s7.jpg" alt="Linda at a lunch table checking her phone" width="560" height="700" loading="lazy"><span class="scene-num">06</span></span><span class="label prism-in">Linda · 11:58 AM</span><p class="prism-in">Loop fills the table.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s11.jpg" alt="Three friends at a concert" width="560" height="700" loading="lazy"><span class="scene-num">07</span></span><span class="label prism-in">Owen · 8:12 PM</span><p class="prism-in">Loop goes quiet once you&rsquo;re all there.</p></a>
-        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s12.jpg" alt="Friends laughing outside a theater" width="560" height="700" loading="lazy"><span class="scene-num">08</span></span><span class="label prism-in">Owen · 10:52 PM</span><p class="prism-in">Loop knows who else is out tonight.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s1-clear.jpg" alt="Owen asleep as his phone lights up" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s1-clear.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">01</span></span><span class="label prism-in">Owen · 6:45 AM</span><p class="prism-in">Loop knows when your people are free.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s3.jpg" alt="Owen reads a Loop invite on his bathroom mirror" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s3.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">02</span></span><span class="label prism-in">Owen · 7:04 AM</span><p class="prism-in">Loop brings everyone in with one tap.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s4.jpg" alt="Jess sketching at her desk" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s4.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">03</span></span><span class="label prism-in">Jess · 8:51 AM</span><p class="prism-in">Everyone gets the same plan, with what they need.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s5.jpg" alt="Jess walks out of a coffee shop" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s5.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">04</span></span><span class="label prism-in">Jess · 9:04 AM</span><p class="prism-in">Loop spots what&rsquo;s nearby and worth the stop.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s6.jpg" alt="Owen walking to lunch in Dallas" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s6.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">05</span></span><span class="label prism-in">Owen · 11:47 AM</span><p class="prism-in">Loop keeps everyone on the same page.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s7.jpg" alt="Linda at a lunch table checking her phone" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s7.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">06</span></span><span class="label prism-in">Linda · 11:58 AM</span><p class="prism-in">Loop fills the table.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s11.jpg" alt="Three friends at a concert" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s11.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">07</span></span><span class="label prism-in">Owen · 8:12 PM</span><p class="prism-in">Loop goes quiet once you&rsquo;re all there.</p></a>
+        <a class="scene fx" href="/vision/"><span class="scene-img rimmed"><img src="/assets/home/s12.jpg" alt="Friends laughing outside a theater" width="560" height="700" loading="lazy"><video class="scene-video" data-src="/assets/home/strip/s12.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video><span class="scene-num">08</span></span><span class="label prism-in">Owen · 10:52 PM</span><p class="prism-in">Loop knows who else is out tonight.</p></a>
       </div>
     </div>
     <div class="wrap strip-foot">
@@ -1598,6 +1602,24 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
   window.addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - startX; if (Math.abs(dx) > 4) { moved = true; strip.classList.add('dragging'); } strip.scrollLeft = startLeft - dx; });
   window.addEventListener('pointerup', function () { if (!down) return; down = false; strip.classList.remove('dragging'); });
   strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+  // Strip hover-play: mouse/trackpad only, never on touch or reduced motion.
+  if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    strip.querySelectorAll('.scene').forEach(function (scene) {
+      var v = scene.querySelector('.scene-video'); if (!v) return;
+      var off = null;
+      scene.addEventListener('mouseenter', function () {
+        if (off) { clearTimeout(off); off = null; }
+        if (!v.getAttribute('src')) { v.src = v.dataset.src; }
+        v.currentTime = 0;
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        if (v.readyState >= 2) v.classList.add('on'); else v.addEventListener('playing', function () { if (!v.paused) v.classList.add('on'); }, { once: true });
+      });
+      scene.addEventListener('mouseleave', function () {
+        v.classList.remove('on');
+        off = setTimeout(function () { v.pause(); v.currentTime = 0; }, 350);
+      });
+    });
+  }
 })();
 </script>
 <script>
