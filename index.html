@@ -153,6 +153,9 @@ em.s { font-style: normal; font-weight: inherit; letter-spacing: inherit; paddin
 .hero h1 em.s { display: block; line-height: 0.95; background: linear-gradient(100deg, #CFF4FF 0%, var(--cyan) 45%, var(--green) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: 0.06em; }
 .hero-sub { margin: 0; font-size: clamp(17px, 1.6vw, 20px); color: rgba(242,245,247,0.78); max-width: 34em; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero-alt { margin: -8px 0 0; font-size: 15px; color: rgba(242,245,247,0.72); }
+.hero-alt a { color: #F2F5F7; }
+.close-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 /* Live notification card */
 .notif {
@@ -808,13 +811,14 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     <svg class="hero-rings" viewBox="28 31 392 258" aria-hidden="true" focusable="false"><defs><linearGradient id="hr-g" gradientUnits="userSpaceOnUse" x1="42.46" y1="45.29" x2="405.54" y2="274.71"><stop offset="0" stop-color="#0A9CEB"/><stop offset=".5" stop-color="#30CBD0"/><stop offset="1" stop-color="#0BCB8C"/></linearGradient><mask id="hr-ml" maskUnits="userSpaceOnUse" x="0" y="0" width="448" height="320"><rect width="448" height="320" fill="#fff"/><path d="M176.12 160A114.71 114.71 0 0 0 405.54 160" fill="none" stroke="#000" stroke-width="12"/></mask><mask id="hr-mr" maskUnits="userSpaceOnUse" x="0" y="0" width="448" height="320"><rect width="448" height="320" fill="#fff"/><path d="M42.46 160A114.71 114.71 0 0 1 271.88 160" fill="none" stroke="#000" stroke-width="12"/></mask></defs><g mask="url(#hr-ml)"><circle cx="157.17" cy="160" r="114.71" fill="none" stroke="url(#hr-g)" stroke-width="1.6"/></g><g mask="url(#hr-mr)"><circle cx="290.83" cy="160" r="114.71" fill="none" stroke="url(#hr-g)" stroke-width="1.6"/></g></svg>
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <span class="label prism-in"><b>&#9679;</b>&nbsp; On iPhone · Dallas&ndash;Fort Worth</span>
+        <span class="label prism-in"><b>&#9679;</b>&nbsp; On iPhone &amp; Android · Dallas&ndash;Fort Worth</span>
         <h1 id="hero-title" class="prism-in">Never miss <em class="s">what you care about.</em></h1>
         <p class="hero-sub">Loop learns where you go and when your friends are free, then finds your next plan before you&rsquo;d think to ask.</p>
         <div class="hero-ctas">
           <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
           <a class="btn btn-ghost fx" href="#how">See how it works</a>
         </div>
+        <p class="hero-alt">On Android? <a class="lnk" href="https://groups.google.com/g/loopai-testers"><span>Join the beta &rarr;</span></a></p>
       </div>
       <div class="hero-index">
         <div><span>01 · Ask Loop</span><p>Say what you&rsquo;re in the mood for. Get real places with today&rsquo;s hours.</p></div>
@@ -1142,7 +1146,7 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
         <h2 id="founding-title" class="prism-in">Be one of the first <em class="s tw">hundred.</em></h2>
         <p class="prism-in">Every friend group has a planner. If that&rsquo;s you, Loop was built for you. Founding Planners get in first and shape what ships next.</p>
         <ul class="perks fx">
-          <li><span class="perk-n">01</span><span><b>Early access on iPhone.</b> Plan with your group before Loop opens to everyone.</span></li>
+          <li><span class="perk-n">01</span><span><b>Early access on iPhone and Android.</b> Plan with your group before Loop opens to everyone.</span></li>
           <li><span class="perk-n">02</span><span><b>A direct line to the founder.</b> Your feedback goes straight into the app.</span></li>
           <li><span class="perk-n">03</span><span><b>First look at what&rsquo;s next.</b> New features reach you before anyone else.</span></li>
         </ul>
@@ -1166,8 +1170,11 @@ em.s.tw .caret { display: inline-block; width: 0.055em; height: 0.8em; margin: 0
     <div class="wrap">
       <span class="label prism-in">Launching in Dallas&ndash;Fort Worth</span>
       <h2 id="close-title" class="prism-in">Never miss out. <em class="s tw" data-tw="cycle" data-caret="1">Get in the loop.</em></h2>
-      <p class="prism-in">Free on iPhone, with optional Loop Plus. Android is on the way.</p>
-      <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
+      <p class="prism-in">Free on iPhone and Android, with optional Loop Plus.</p>
+      <div class="close-ctas">
+        <a class="btn fx" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
+        <a class="btn fx" href="https://groups.google.com/g/loopai-testers">Join the Android beta</a>
+      </div>
       <ul class="cities" aria-label="Where Loop is launching">
         <li class="city now"><span class="city-dot" aria-hidden="true"></span>Dallas&ndash;Fort Worth<small>Now</small></li>
         <li class="city">Austin<small>Next</small></li>
