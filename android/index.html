@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Loop on Android</title>
+<meta name="description" content="Loop is in closed beta on Google Play. Three quick steps to join.">
+<link rel="canonical" href="https://loopaiapp.com/android/">
+<link rel="icon" type="image/svg+xml" href="/assets/loop-logo.svg?v=9">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=6">
+<meta property="og:title" content="Get Loop on Android">
+<meta property="og:description" content="Loop is in closed beta on Google Play. Three quick steps to join.">
+<meta property="og:image" content="https://loopaiapp.com/assets/og-loop.png?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+:root { --bg: #050709; --ink: #F2F5F7; --muted: rgba(242,245,247,0.68); --line: rgba(242,245,247,0.12); --cyan: #30CBD0; --green: #0BCB8C; --blue: #0A9CEB; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: Geist, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { width: min(720px, 100% - 32px); margin-inline: auto; }
+.nav { padding-block: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 20px; }
+main { padding-block: clamp(40px, 9vh, 96px) 64px; }
+.label { font-family: "Barlow Condensed", sans-serif; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; color: var(--muted); }
+h1 { margin: 14px 0 0; font-weight: 600; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -0.045em; }
+h1 em { font-style: normal; background: linear-gradient(100deg, #CFF4FF 0%, var(--cyan) 45%, var(--green) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.sub { margin: 20px 0 0; font-size: clamp(17px, 2vw, 20px); color: var(--muted); }
+ol.steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 14px; }
+.step { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: start; padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,0.025); }
+.n { grid-row: span 3; font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; color: var(--cyan); padding-top: 3px; }
+.step h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; }
+.btn { justify-self: start; margin-top: 10px; display: inline-block; padding: 12px 20px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; color: #061014; background: linear-gradient(180deg, #FFFFFF, #DDF3F7); box-shadow: 0 0 24px rgba(48,203,208,0.25); }
+.btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.foot { margin-top: 40px; color: var(--muted); font-size: 15px; }
+.foot a { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap"><a class="brand" href="/"><img src="/assets/loop-logo.svg" alt="" width="30" height="21"><span>Loop</span></a></div>
+</header>
+<main>
+  <div class="wrap">
+    <span class="label">Android beta</span>
+    <h1>Get Loop on <em>Android.</em></h1>
+    <p class="sub">Loop is in closed beta on Google Play. Three quick steps.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="n">01</span>
+        <h2>Join the testers group</h2>
+        <p>Sign in with the Google account you use on Play.</p>
+        <a class="btn" href="https://groups.google.com/g/loopai-testers">Join the group</a>
+      </li>
+      <li class="step">
+        <span class="n">02</span>
+        <h2>Opt in to the beta</h2>
+        <p>Tap &ldquo;Become a tester&rdquo; on the Google Play page.</p>
+        <a class="btn" href="https://play.google.com/apps/testing/com.loopaiapp.loop">Become a tester</a>
+      </li>
+      <li class="step">
+        <span class="n">03</span>
+        <h2>Install from Google Play</h2>
+        <p>Then open Loop and sign in.</p>
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.loopaiapp.loop">Open in Play</a>
+      </li>
+    </ol>
+    <p class="foot">On iPhone? <a href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta &rarr;</a></p>
+  </div>
+</main>
+</body>
+</html>
