@@ -46,6 +46,20 @@
     .inv-opt:disabled { cursor: default; }
     .inv-opt-t { font-weight: 600; font-size: 16px; }
     .inv-opt-s { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+    /* Guest add-to-calendar (Nick approved mock 2026-12-20) */
+    .inv-cal { margin: 8px 0 4px; }
+    .inv-cal-changed { color: var(--amber); font-weight: 600; }
+    .inv-leave { background: var(--card-2); border: 1px solid var(--hairline); border-radius: 16px; padding: 12px 14px; margin: 12px 0; }
+    .inv-leave-t { color: var(--text); font-weight: 600; margin: 0; }
+    .inv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .inv-chip { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; }
+    .inv-chip[aria-pressed="true"] { border-color: var(--blue); color: var(--text); background: rgba(46, 206, 255, 0.12); }
+    .inv-wide { width: 100%; flex: none; }
+    .inv-cal-menu { display: grid; gap: 8px; margin-top: 10px; }
+    .inv-cal-menu[hidden] { display: none; }
+    .inv-cal-opt { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--card-2); color: var(--text); text-decoration: none; font-weight: 600; }
+    .inv-cal-opt span { color: var(--text-2); font-size: 13px; font-weight: 400; margin-top: 2px; }
+    .inv-store.quiet { background: transparent; color: var(--text); border: 1px solid var(--hairline); box-shadow: none; }
     .add-banner { height: 72px; border-radius: 12px; background: linear-gradient(120deg, #3b2a6b, #7a4fd0 45%, #d9a64a); }
     .add-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -36px; gap: 8px; }
     .add-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--card); background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 28px; font-weight: 700; }
@@ -103,7 +117,23 @@
           <!-- Only when the plan's loop_picked_spot tag is true (pitchLine). -->
           <p class="inv-pitch" id="inv-pitch" hidden></p>
           <p class="inv-meta">Get Loop to see who else is going and plan the next one together.</p>
-          <a class="pill inv-store" id="inv-store" href="https://testflight.apple.com/join/nhfZxpSc">Get Loop on the App Store</a>
+          <a class="pill inv-store quiet" id="inv-store" href="https://testflight.apple.com/join/nhfZxpSc">Get Loop on the App Store</a>
+          <!-- Guest add-to-calendar (Nick approved mock 2026-12-20). The page cannot
+               notify a web guest, so the leave reminder is the calendar's own alert. -->
+          <div class="inv-cal" id="inv-cal" hidden>
+            <p class="inv-meta inv-cal-changed" id="inv-cal-changed" hidden></p>
+            <p class="inv-meta" id="inv-cal-lead">Not ready for the app? Put it on your calendar and I’ll tell you when it’s time to leave.</p>
+            <div class="inv-leave">
+              <p class="inv-leave-t" id="inv-cal-leave"></p>
+              <div class="inv-chips" id="inv-cal-chips"></div>
+            </div>
+            <button class="inv-btn yes inv-wide" id="inv-cal-add" type="button">Add to calendar</button>
+            <div class="inv-cal-menu" id="inv-cal-menu" hidden>
+              <a class="inv-cal-opt" id="inv-cal-apple">Apple Calendar<span>Opens in Calendar, reminder included</span></a>
+              <a class="inv-cal-opt" id="inv-cal-google" target="_blank" rel="noopener">Google Calendar<span id="inv-cal-google-s">Opens Google Calendar with it filled in</span></a>
+              <a class="inv-cal-opt" id="inv-cal-outlook" target="_blank" rel="noopener">Outlook<span id="inv-cal-outlook-s">Outlook.com or the Outlook app</span></a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

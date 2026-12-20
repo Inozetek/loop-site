@@ -197,6 +197,113 @@
     return on === true || Boolean(key);
   }
 
+  // ---- Guest "add to calendar" (Nick approved mock 2026-12-20) -------------
+  // The page cannot notify a web guest, so the leave reminder is the calendar's
+  // own alert (VALARM). One UID per plan token + a rising SEQUENCE: re-adding
+  // after a time change replaces the event in Apple Calendar.
+  var SITE = 'https://loopaiapp.com';
+  var LEAVE_CHOICES = [15, 30, 45, 60];
+  var DEFAULT_LEAVE_MIN = 30;
+  var EVENT_MS = 2 * 3600 * 1000;
+
+  function calendarEvent(inv, token) {
+    if (!inv || typeof inv.start_time !== 'string') return null;
+    var start = Date.parse(inv.start_time);
+    if (isNaN(start)) return null;
+    var title = (inv.title || inv.venue_name || 'A plan on Loop').trim();
+    var venue = typeof inv.venue_name === 'string' ? inv.venue_name.trim() : '';
+    var addr = typeof inv.venue_address === 'string' ? inv.venue_address.trim() : '';
+    var where = [];
+    if (venue) where.push(venue);
+    if (addr) where.push(addr);
+    return { title: title, startMs: start, endMs: start + EVENT_MS, location: where.join(', '), link: SITE + '/plan/' + token };
+  }
+
+  function clockTime(ms, locale, timeZone) {
+    var fmt = { hour: 'numeric', minute: '2-digit' };
+    if (timeZone) fmt.timeZone = timeZone;
+    return new Date(ms).toLocaleTimeString(locale || undefined, fmt);
+  }
+  function leaveByLabel(startMs, minutes, locale, timeZone) {
+    return 'Leave by ' + clockTime(startMs - minutes * 60000, locale, timeZone);
+  }
+  function leaveChipLabel(minutes) {
+    return minutes === 60 ? '1 hr' : minutes + ' min';
+  }
+
+  function icsStamp(ms) {
+    return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  }
+  function icsEscape(v) {
+    return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  /** RFC 5545 line folding: at most 75 octets per line, continuation starts with a space. */
+  function icsFold(line) {
+    var out = [];
+    var cur = '';
+    var bytes = 0;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      var code = ch.charCodeAt(0);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < line.length) { ch += line[++i]; }
+      var b = unescape(encodeURIComponent(ch)).length;
+      var limit = out.length === 0 ? 75 : 74;
+      if (bytes + b > limit) { out.push(cur); cur = ''; bytes = 0; }
+      cur += ch;
+      bytes += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  }
+  function icsText(ev, opts) {
+    var leave = opts && typeof opts.leaveMin === 'number' ? opts.leaveMin : DEFAULT_LEAVE_MIN;
+    var stamp = opts && typeof opts.stampMs === 'number' ? opts.stampMs : Date.now();
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Loop//Plan invite//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:plan-' + opts.token + '@loopaiapp.com',
+      'SEQUENCE:' + Math.floor(stamp / 1000),
+      'DTSTAMP:' + icsStamp(stamp),
+      'DTSTART:' + icsStamp(ev.startMs),
+      'DTEND:' + icsStamp(ev.endMs),
+      'SUMMARY:' + icsEscape(ev.title),
+      'LOCATION:' + icsEscape(ev.location),
+      'DESCRIPTION:' + icsEscape('Who’s going and the latest time: ' + ev.link),
+      'URL:' + ev.link,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + leave + 'M', 'DESCRIPTION:' + icsEscape('Leave now: ' + ev.title), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR',
+    ];
+    return lines.map(icsFold).join('\r\n') + '\r\n';
+  }
+
+  function calendarDetails(ev, leaveMin, locale, timeZone) {
+    return leaveByLabel(ev.startMs, leaveMin, locale, timeZone) + '.\nWho’s going and the latest time: ' + ev.link;
+  }
+  function googleCalendarUrl(ev, leaveMin, locale, timeZone) {
+    var q = new URLSearchParams({
+      action: 'TEMPLATE', text: ev.title, dates: icsStamp(ev.startMs) + '/' + icsStamp(ev.endMs),
+      location: ev.location, details: calendarDetails(ev, leaveMin, locale, timeZone),
+    });
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  }
+  function outlookCalendarUrl(ev, leaveMin, locale, timeZone) {
+    var q = new URLSearchParams({
+      path: '/calendar/action/compose', rru: 'addevent', subject: ev.title,
+      startdt: new Date(ev.startMs).toISOString(), enddt: new Date(ev.endMs).toISOString(),
+      location: ev.location, body: calendarDetails(ev, leaveMin, locale, timeZone),
+    });
+    return 'https://outlook.live.com/calendar/0/deeplink/compose?' + q.toString();
+  }
+
+  /** The guest added an earlier time and the plan has moved since. */
+  function calendarTimeChanged(saved, currentIso) {
+    if (!saved || typeof saved.start !== 'string' || typeof currentIso !== 'string') return false;
+    var a = Date.parse(saved.start);
+    var b = Date.parse(currentIso);
+    if (isNaN(a) || isNaN(b)) return false;
+    return a !== b;
+  }
+
   var REASON_COPY = {
     vote_failed: 'Couldn\u2019t update your vote. Please try again.',
     closed: 'Voting on this has closed.',
@@ -225,6 +332,7 @@
   function browserStorage() { return window.localStorage; }
   var rsvpStore = makeStore(browserStorage, 'loop:plan-rsvp:');
   var voteStore = makeStore(browserStorage, 'loop:plan-vote:');
+  var calStore = makeStore(browserStorage, 'loop:plan-cal:');
   function loadRsvp(token) { return rsvpStore.load(token); }
   function saveRsvp(token, value) { rsvpStore.save(token, value); }
 
@@ -273,6 +381,8 @@
     el('inv-pitch').hidden = !pitch;
     hide('inv-loading');
     show('inv-card');
+    currentInvite = inv;
+    renderCalendar();
   }
 
   function renderOptions(groups, votes, onTap) {
@@ -311,6 +421,75 @@
     box.hidden = !any;
   }
 
+  // ---- Guest add-to-calendar UI ----------------------------------------------
+  var currentInvite = null;
+  var currentToken = null;
+  var leaveMin = DEFAULT_LEAVE_MIN;
+  var calendarUrl = null;
+
+  function renderChips(ev) {
+    var row = el('inv-cal-chips');
+    while (row.firstChild) row.removeChild(row.firstChild);
+    LEAVE_CHOICES.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'inv-chip';
+      b.textContent = leaveChipLabel(m);
+      b.setAttribute('aria-pressed', m === leaveMin ? 'true' : 'false');
+      b.addEventListener('click', function () { leaveMin = m; renderCalendar(); });
+      row.appendChild(b);
+    });
+    text('inv-cal-leave', leaveByLabel(ev.startMs, leaveMin) + ' (' + leaveChipLabel(leaveMin) + ' before)');
+  }
+
+  /** Shown only after "I'm in", and only with a real start time. */
+  function renderCalendar() {
+    var box = el('inv-cal');
+    if (!box) return;
+    var rsvp = currentToken ? loadRsvp(currentToken) : null;
+    var ev = currentToken ? calendarEvent(currentInvite, currentToken) : null;
+    if (!ev || !rsvp || rsvp.choice !== 'yes') { box.hidden = true; return; }
+    box.hidden = false;
+    renderChips(ev);
+    var changed = calendarTimeChanged(calStore.load(currentToken), currentInvite.start_time);
+    text('inv-cal-changed', changed ? 'The time changed to ' + formatStart(currentInvite.start_time) + '. Update your calendar so the reminder moves too.' : '');
+    el('inv-cal-changed').hidden = !changed;
+    el('inv-cal-lead').hidden = changed;
+    el('inv-cal-add').textContent = changed ? 'Update my calendar' : 'Add to calendar';
+    var oldNote = changed ? ' Then delete the old one.' : '';
+    text('inv-cal-google-s', 'Opens Google Calendar with it filled in.' + oldNote);
+    text('inv-cal-outlook-s', 'Outlook.com or the Outlook app.' + oldNote);
+    el('inv-cal-google').href = googleCalendarUrl(ev, leaveMin);
+    el('inv-cal-outlook').href = outlookCalendarUrl(ev, leaveMin);
+    // Apple / any .ics calendar: same UID per plan, so this replaces an older copy.
+    if (calendarUrl && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(calendarUrl);
+    calendarUrl = null;
+    try {
+      calendarUrl = URL.createObjectURL(new Blob([icsText(ev, { token: currentToken, leaveMin: leaveMin })], { type: 'text/calendar' }));
+      el('inv-cal-apple').href = calendarUrl;
+      el('inv-cal-apple').setAttribute('download', 'loop-plan.ics');
+    } catch (e) {
+      el('inv-cal-apple').hidden = true;
+    }
+  }
+
+  function wireCalendar(token) {
+    currentToken = token;
+    el('inv-cal-add').addEventListener('click', function () {
+      var menu = el('inv-cal-menu');
+      menu.hidden = !menu.hidden;
+    });
+    ['inv-cal-apple', 'inv-cal-google', 'inv-cal-outlook'].forEach(function (id) {
+      el(id).addEventListener('click', function () {
+        if (currentInvite) calStore.save(token, { start: currentInvite.start_time, leaveMin: leaveMin });
+        // Applied after the link opens, so the banner clears on the next look.
+        setTimeout(function () { el('inv-cal-menu').hidden = true; renderCalendar(); }, 0);
+      });
+    });
+    var saved = calStore.load(token);
+    if (saved && LEAVE_CHOICES.indexOf(saved.leaveMin) >= 0) leaveMin = saved.leaveMin;
+  }
+
   function fail(message) {
     hide('inv-loading');
     text('inv-error', message);
@@ -323,6 +502,7 @@
     show('inv-done');
     if (choice === 'yes' && !named) show('inv-name-step');
     else hide('inv-name-step');
+    renderCalendar();
   }
 
   function start() {
@@ -334,6 +514,7 @@
     if (!token) { fail('This invite link isn’t valid.'); return; }
     if (!cfg.supabaseUrl || !cfg.publishableKey) { fail('This invite can’t be loaded right now.'); return; }
     if (cfg.appStoreUrl) el('inv-store').href = cfg.appStoreUrl;
+    wireCalendar(token);
 
     function load() {
       return rpc(cfg, 'get_plan_invite_guest', { p_token: token }).then(function (rows) {
@@ -432,6 +613,9 @@
       optionTitle: optionTitle, optionTag: optionTag, votesLabel: votesLabel,
       makeStore: makeStore, voteState: voteState, needsServerCall: needsServerCall, pitchLine: pitchLine, facesFor: facesFor, goingNames: goingNames,
       previewMeta: previewMeta, TOKEN_RE: TOKEN_RE,
+      calendarEvent: calendarEvent, LEAVE_CHOICES: LEAVE_CHOICES, DEFAULT_LEAVE_MIN: DEFAULT_LEAVE_MIN, leaveByLabel: leaveByLabel,
+      leaveChipLabel: leaveChipLabel, icsText: icsText, googleCalendarUrl: googleCalendarUrl, outlookCalendarUrl: outlookCalendarUrl,
+      calendarTimeChanged: calendarTimeChanged,
     };
   } else if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
