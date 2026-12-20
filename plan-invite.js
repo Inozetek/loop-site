@@ -235,7 +235,7 @@
     return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   }
   function icsEscape(v) {
-    return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
   }
   /** RFC 5545 line folding: at most 75 octets per line, continuation starts with a space. */
   function icsFold(line) {
@@ -287,12 +287,15 @@
     return 'https://calendar.google.com/calendar/render?' + q.toString();
   }
   function outlookCalendarUrl(ev, leaveMin, locale, timeZone) {
-    var q = new URLSearchParams({
+    // encodeURIComponent, not URLSearchParams: Outlook shows a "+" for a space literally.
+    var q = {
       path: '/calendar/action/compose', rru: 'addevent', subject: ev.title,
       startdt: new Date(ev.startMs).toISOString(), enddt: new Date(ev.endMs).toISOString(),
       location: ev.location, body: calendarDetails(ev, leaveMin, locale, timeZone),
-    });
-    return 'https://outlook.live.com/calendar/0/deeplink/compose?' + q.toString();
+    };
+    return 'https://outlook.live.com/calendar/0/deeplink/compose?' + Object.keys(q).map(function (k) {
+      return k + '=' + encodeURIComponent(q[k]);
+    }).join('&');
   }
 
   /** The guest added an earlier time and the plan has moved since. */
@@ -448,7 +451,10 @@
     if (!box) return;
     var rsvp = currentToken ? loadRsvp(currentToken) : null;
     var ev = currentToken ? calendarEvent(currentInvite, currentToken) : null;
-    if (!ev || !rsvp || rsvp.choice !== 'yes') { box.hidden = true; return; }
+    var show = Boolean(ev && rsvp && rsvp.choice === 'yes' && ev.endMs > Date.now());
+    // The App Store button is secondary only while the calendar sits under it.
+    el('inv-store').classList.toggle('quiet', show);
+    if (!show) { box.hidden = true; return; }
     box.hidden = false;
     renderChips(ev);
     var changed = calendarTimeChanged(calStore.load(currentToken), currentInvite.start_time);
@@ -457,20 +463,43 @@
     el('inv-cal-lead').hidden = changed;
     el('inv-cal-add').textContent = changed ? 'Update my calendar' : 'Add to calendar';
     var oldNote = changed ? ' Then delete the old one.' : '';
-    text('inv-cal-google-s', 'Opens Google Calendar with it filled in.' + oldNote);
-    text('inv-cal-outlook-s', 'Outlook.com or the Outlook app.' + oldNote);
+    // Google and Outlook links cannot carry an alert: say so, with the time to set.
+    var setAlert = ' Set its alert for ' + leaveByLabel(ev.startMs, leaveMin).replace('Leave by ', '') + '.';
+    text('inv-cal-google-s', 'Opens Google Calendar with it filled in.' + setAlert + oldNote);
+    text('inv-cal-outlook-s', 'Opens Outlook.com with it filled in.' + setAlert + oldNote);
     el('inv-cal-google').href = googleCalendarUrl(ev, leaveMin);
     el('inv-cal-outlook').href = outlookCalendarUrl(ev, leaveMin);
     // Apple / any .ics calendar: same UID per plan, so this replaces an older copy.
-    if (calendarUrl && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(calendarUrl);
-    calendarUrl = null;
-    try {
-      calendarUrl = URL.createObjectURL(new Blob([icsText(ev, { token: currentToken, leaveMin: leaveMin })], { type: 'text/calendar' }));
-      el('inv-cal-apple').href = calendarUrl;
-      el('inv-cal-apple').setAttribute('download', 'loop-plan.ics');
-    } catch (e) {
-      el('inv-cal-apple').hidden = true;
+    // iOS: a data: URI with NO download attribute opens the native Add-to-Calendar
+    // sheet (a blob + download only drops a file in Downloads). Android has no .ics
+    // importer for Google Calendar, so the option is hidden there (Opus review 2026-12-20).
+    var ics = icsText(ev, { token: currentToken, leaveMin: leaveMin });
+    var apple = el('inv-cal-apple');
+    if (isAndroid()) { apple.hidden = true; return; }
+    apple.hidden = false;
+    if (isAppleTouch()) {
+      apple.removeAttribute('download');
+      apple.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+      return;
     }
+    try {
+      // Revoke the previous URL late: a download that just started may still be reading it.
+      var old = calendarUrl;
+      if (old) setTimeout(function () { try { URL.revokeObjectURL(old); } catch (e) { /* gone */ } }, 60000);
+      calendarUrl = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      apple.href = calendarUrl;
+      apple.setAttribute('download', 'loop-plan.ics');
+    } catch (e) {
+      apple.hidden = true;
+    }
+  }
+
+  function isAndroid() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+  function isAppleTouch() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   }
 
   function wireCalendar(token) {
@@ -482,8 +511,9 @@
     ['inv-cal-apple', 'inv-cal-google', 'inv-cal-outlook'].forEach(function (id) {
       el(id).addEventListener('click', function () {
         if (currentInvite) calStore.save(token, { start: currentInvite.start_time, leaveMin: leaveMin });
-        // Applied after the link opens, so the banner clears on the next look.
-        setTimeout(function () { el('inv-cal-menu').hidden = true; renderCalendar(); }, 0);
+        // No re-render here: rebuilding the links mid-tap could cancel the add.
+        // The banner clears on the next visit, from the saved start.
+        setTimeout(function () { el('inv-cal-menu').hidden = true; }, 0);
       });
     });
     var saved = calStore.load(token);
