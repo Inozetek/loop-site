@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<!-- Not render-blocking: this page is opened inside mail apps, sometimes on a bad connection. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root { --bg: #050709; --ink: #F2F5F7; --muted: rgba(242,245,247,0.68); --line: rgba(242,245,247,0.12); --cyan: #30CBD0; --green: #0BCB8C; --blue: #0A9CEB; }
 * { box-sizing: border-box; }
@@ -29,10 +30,11 @@ main { padding-block: clamp(40px, 9vh, 96px) 64px; }
 h1 { margin: 14px 0 0; font-weight: 600; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -0.045em; }
 h1 em { font-style: normal; background: linear-gradient(100deg, #CFF4FF 0%, var(--cyan) 45%, var(--green) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .sub { margin: 20px 0 0; font-size: clamp(17px, 2vw, 20px); color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 40px; }
 .btn { display: inline-block; padding: 12px 20px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; color: #061014; background: linear-gradient(180deg, #FFFFFF, #DDF3F7); box-shadow: 0 0 24px rgba(48,203,208,0.25); }
+.foot a, .foot strong { color: var(--ink); }
 .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.foot { margin-top: 40px; color: var(--muted); font-size: 15px; }
+.foot { margin: 20px 0 0; color: var(--muted); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -42,12 +44,14 @@ h1 em { font-style: normal; background: linear-gradient(100deg, #CFF4FF 0%, var(
 <main>
   <div class="wrap">
     <h1>Loop lives on <em>your phone.</em></h1>
-    <p class="sub">Already have it? Open Loop from your Home Screen. New phone? Get it here.</p>
+    <p class="sub">Tap to open it.</p>
     <div class="links">
-      <a class="btn" href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a>
-      <a class="btn" href="/android/">Join the Android beta</a>
+      <!-- The app's own scheme with no path: every installed version opens Home for it. -->
+      <a class="btn" href="loopapp://">Open Loop</a>
     </div>
-    <p class="foot">Opened this on a computer? Open the same email on your phone.</p>
+    <p class="foot"><strong>Nothing happened?</strong> Go to your Home Screen and tap the Loop icon.</p>
+    <p class="foot">Don&rsquo;t have Loop on this phone? <a href="https://testflight.apple.com/join/nhfZxpSc">Join the iPhone beta</a> or <a href="/android/">join the Android beta</a>.</p>
+    <p class="foot">On a computer? Open the same email on your phone.</p>
   </div>
 </main>
 </body>
